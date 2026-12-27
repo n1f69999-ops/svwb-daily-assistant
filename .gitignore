@@ -5,3 +5,12 @@ __pycache__/
 *.log
 *.dpapi
 *.key
+
+# Local packaging output
+*.exe
+*.msi
+*.pfx
+*.zip
+*.dmp
+*.jsonl
+.env
