@@ -43,13 +43,6 @@
 
 仓库里有[界面代码](daily-app/)、[启动器和安装脚本](packaging/)。GitHub 的 Source code 压缩包不能直接运行。只想看「关于与声明」窗口，可以按[预览脚本](daily-app/preview_about.py)开头的步骤操作。
 
-## Contributors · 贡献者
-
-| 参与者 | 分工 |
-| --- | --- |
-| [n1f69999-ops](https://github.com/n1f69999-ops) | 开发、实测和维护 |
-| [OpenAI Codex](https://openai.com/codex/) | 协助写代码、测试和整理文档 |
-
 感谢 SWB-RL、SWB-project、MaaFramework、MaaSVWB、wb-reader 等项目。详见[引用与许可](CREDITS.md)。
 
 本项目与游戏官方无关。游戏角色、美术和商标归各自权利人所有。© Cygames, Inc. 如有侵权，请[联系删除](CREDITS.md#权利反馈与移除)。
