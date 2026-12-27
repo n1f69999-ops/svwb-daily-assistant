@@ -4,14 +4,14 @@
 
 <h1 align="center">影之诗日常助手</h1>
 
-<p align="center"><img src="assets/edition.svg" width="338" alt="v1.3.6 · Windows x64 · 简体和繁体中文"></p>
+<p align="center"><img src="assets/edition.svg" width="338" alt="v1.3.7 · Windows x64 · 简体和繁体中文"></p>
 
-<h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">下载 Windows 完整安装包</a></h3>
+<h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">GitHub 下载</a>　·　<a href="https://cnb.cool/n1f69999-ops/svwb-daily-assistant/-/releases/download/v1.3.7/SVWB-Daily-Setup.exe">国内下载（CNB）</a></h3>
 <p align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest">发行说明</a>　·　<a href="CREDITS.md">引用与致谢</a>　·　<a href="https://github.com/n1f69999-ops/svwb-daily-assistant/issues">反馈问题</a></p>
 
 助手会读取《影之诗》的每日任务，按需选择试用牌组打人机，完成后自动停止并通知你。
 
-> **1.3.6 只支持 Steam 国际服和国服高清版。** 已移除安卓模拟器和 ADB 连接。普通 MuMu、雷电、蓝叠用户请先切换到下表中的客户端。
+> **仅支持 Steam 国际服和国服高清版。** 普通安卓模拟器无法连接。
 
 > [!CAUTION]
 > **本软件免费，谨防冒充官方收费。** 本项目供个人学习 Python、计算机视觉和界面自动化。使用自动化工具可能导致账号被封禁，人机模式也有风险。[国际服使用协议](https://shadowverse-wb.com/cht/terms/)的禁止事项第 16 项涉及影响服务的外部工具的制作、使用和分发。请遵守所在区服的实际规则。
@@ -43,6 +43,8 @@
 </details>
 
 ## 更新和换盘
+
+从 1.3.7 起，助手会自动比较 GitHub 和 CNB 的版本与下载速度。也可以在左下角指定线路。中途掉线后，再次检查更新会接着下载同一个包。旧版本连不上 GitHub 时，可从[国内镜像](https://cnb.cool/n1f69999-ops/svwb-daily-assistant/-/releases)下载完整安装包覆盖安装。
 
 - **自动更新**　从 1.2.0 起，安装版启动后和每小时都会检查正式版。新版下载并校验后，助手会等任务结束、设备断开，再装回原目录并重启。左下角可以取消「自动更新」。
 - **手动更新**　点击「检查更新」，或在[发行页](https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest)下载 `SVWB-Daily-Update.exe`。从 1.0.0 或 1.0.1 升级时仍需按旧版提示确认。

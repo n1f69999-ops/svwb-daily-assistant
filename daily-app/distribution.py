@@ -50,6 +50,7 @@ def attach(window):
     running=False
     percent=0
     transfer=None
+    ui.routes(window,DATA.parent/'source.txt',bool(CFG.get('cnb')) and CFG['id']=='stable')
     ui.status(window)
 
     def idle():
@@ -100,12 +101,14 @@ def attach(window):
     def fetch(release,manual):
         item,_=release
         window.log('提示','正在下载 '+item['version'])
-        submit(lambda:(download(release,DATA.parent/'updates',progress=progress),item),manual,'download')
+        submit(lambda:(download(release,DATA.parent/'updates',progress=progress,
+                    route=lambda key:jobs.put((manual,'route',key,None))),item),manual,'download')
 
     def check(manual=True):
         if running or ready or window.closing or not CFG['repo']:return
         if not manual and not auto.isChecked():return
-        submit(lambda:find_release(CFG),manual,'check')
+        source=ui.selected(window)
+        submit(lambda:find_release(CFG,source=source),manual,'check')
 
     def poll():
         nonlocal running,ready
@@ -126,6 +129,9 @@ def attach(window):
             if running and transfer=='download':ui.status(window,'正在下载…',percent)
             return
         manual,kind,result,error=jobs.get()
+        if kind=='route':
+            window.log('更新','下载线路 · '+('国内镜像 CNB' if result=='cnb' else 'GitHub'))
+            return
         running=False
         reset()
         if not manual and not auto.isChecked():return

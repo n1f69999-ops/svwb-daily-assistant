@@ -6,12 +6,40 @@ from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextE
 from daily_ui import button, faint, gold, icon, ink, mint, row, symbol, text, warning_text
 
 
+def routes(window,path,enabled):
+    from feed import SOURCES
+    box=getattr(window,'update_source',None)
+    if box is None:return
+    for key,name in SOURCES.items():box.addItem('线路 · '+name if key!='cnb' else '国内镜像 · CNB',key)
+    box.model().item(box.findData('cnb')).setEnabled(enabled)
+    try:choice=path.read_text('ascii').strip()
+    except (OSError,UnicodeError):choice='auto'
+    if choice not in SOURCES or (choice=='cnb' and not enabled):choice='auto'
+    box.setCurrentIndex(box.findData(choice))
+    box.setToolTip('自动选择会比较更新版本和下载速度。手动指定后只使用所选线路。'
+                   if enabled else '国内镜像尚未配置，当前使用 GitHub。')
+    def save():
+        try:
+            path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text(box.currentData(),'ascii')
+        except OSError:
+            window.log('提示','无法保存更新线路，仅本次生效')
+    box.currentIndexChanged.connect(save)
+    box.show()
+
+
+def selected(window):
+    box=getattr(window,'update_source',None)
+    return box.currentData() if box is not None else 'auto'
+
+
 def status(window, label='检查更新', progress=None):
     """Keep the check button's text usable for keyboard and screen readers."""
     btn=window.release_button
     btn.setText(label)
     btn.setAccessibleName(label)
     btn.setEnabled(label=='检查更新')
+    if hasattr(window,'update_source'):window.update_source.setEnabled(btn.isEnabled())
     downloading=label=='正在下载…'
     glyph={'等待空闲':'clock-3','即将安装':'circle-check','正在下载…':'download'}.get(label,'refresh-cw')
     if btn.property('releaseGlyph')!=glyph:
@@ -65,7 +93,7 @@ class UpdateDialog(QDialog):
                 note='下载完成后将自动校验更新包。\n任务结束且游戏已断开连接时，助手会自动安装并重启。'
                 action,glyph='下载更新','download'
             else:
-                note='你正在使用工作区版本，本地文件不会被覆盖。\n可以前往 GitHub 下载新版安装包。'
+                note='你正在使用工作区版本，本地文件不会被覆盖。\n可以前往发布页下载新版安装包。'
                 action,glyph='查看发布页','external-link'
         else:
             title='暂无可用更新'

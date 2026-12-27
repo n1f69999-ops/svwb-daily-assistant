@@ -10,7 +10,7 @@ from PySide6.QtGui import (QIcon, QPixmap, QPainter, QLinearGradient, QColor,
                            QPainterPath, QPalette)
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QFrame,
     QVBoxLayout, QHBoxLayout, QStackedLayout, QProgressBar, QSpinBox, QCheckBox,
-    QDialog, QSizePolicy)
+    QDialog, QSizePolicy,QComboBox)
 from PySide6.QtSvg import QSvgRenderer
 
 ICONS = Path(__file__).parent / 'ui-assets'
@@ -115,6 +115,8 @@ def style():
     QComboBox::drop-down {subcontrol-origin:padding;subcontrol-position:center right;width:34px;border:0}
     QComboBox::down-arrow {image:url("@down");width:16px;height:16px}
     QComboBox::down-arrow:on {image:url("@up")}
+    QComboBox#updateSource {min-height:20px;padding:3px 25px 3px 8px;font-size:13px}
+    QComboBox#updateSource::drop-down {width:24px}
     QComboBox QAbstractItemView {background:@panel;color:@paper;selection-background-color:#39445c;
         selection-color:@paper;border:1px solid #49546b;outline:0;padding:3px}
     QComboBox QAbstractItemView::item {min-height:32px;padding:1px 9px;border-radius:4px}
@@ -333,6 +335,11 @@ class Dashboard(QWidget):
             self.release_version.hide()
             self.release_button.setToolTip('当前版本 v'+self.version)
         side.addWidget(self.release_button)
+        self.update_source=QComboBox()
+        self.update_source.setObjectName('updateSource')
+        self.update_source.setAccessibleName('更新线路')
+        self.update_source.hide()
+        side.addWidget(self.update_source)
         self.auto_update=QCheckBox('自动更新')
         self.auto_update.setObjectName('autoUpdate')
         self.auto_update.hide()
