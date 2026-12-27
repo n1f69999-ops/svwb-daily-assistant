@@ -1,4 +1,12 @@
-"""Open the real About dialog without connecting to a device or loading a model."""
+"""预览「关于与声明」窗口，不连接设备，也不加载模型。
+
+在仓库根目录使用 Python 3.12 运行以下命令。
+
+    python -m pip install PySide6-Essentials==6.12.1
+    python daily-app/preview_about.py
+
+加上 --check 可在窗口显示后自动检查并退出。
+"""
 from pathlib import Path
 import json
 import sys
