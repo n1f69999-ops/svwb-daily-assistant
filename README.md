@@ -1,55 +1,53 @@
 <p align="center">
-  <img src="assets/hero.png" width="392" alt="小凤坐在卡牌上，用毛笔勾选任务">
+  <img src="assets/hero.png" width="354" alt="小凤坐在卡牌上，用毛笔勾选每日任务">
 </p>
 
 <h1 align="center">影之诗日常助手</h1>
 
 <p align="center"><strong>今天的日常，勾完就收工。</strong></p>
-<p align="center"><img src="assets/edition.svg" width="338" alt="1.0 Beta 2 · Windows x64 · 简体和繁体中文"></p>
-<p align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/tag/v1.0.0-beta.2">查看测试版</a>　·　<a href="CREDITS.md">引用与致谢</a>　·　<a href="https://github.com/n1f69999-ops/svwb-daily-assistant/issues">反馈问题</a></p>
+<p align="center"><img src="assets/edition.svg" width="338" alt="v1.0.0 · Windows x64 · 简体和繁体中文"></p>
 
-**本次公开的是 1.0 Beta 2 界面增量更新。** 适用于已安装 Windows x64 完整版 1.0.0-beta.1 的测试用户。**不支持首次安装**，没有旧版可以查看下方截图或单独预览声明窗口。完整运行环境、对战模型和游戏卡图不随此次更新发布。
+<h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">下载 Windows 完整安装包</a></h3>
+<p align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest">发行说明</a>　·　<a href="CREDITS.md">引用与致谢</a>　·　<a href="https://github.com/n1f69999-ops/svwb-daily-assistant/issues">反馈问题</a></p>
+
+## 第一次使用
+
+1. 在 Windows 10 / 11 x64 上下载 **SVWB-Daily-Setup.exe**，预留约 4 GB 空间。双击安装即可，无需手动解压、配置 Python 或准备独立显卡。
+2. 打开桌面的「影之诗日常助手」。左侧「关于与声明」可查看风险提示、国际服协议和引用信息。助手启动后默认未连接。
+3. 游戏和安卓模拟器需自行准备。确认所在区服允许相关操作后，在「设备管理」中选择实例，连接后先核对任务内容。旧测试环境与正式版的数据分开保存。
 
 > [!CAUTION]
-> **免责声明**
->
-> **本软件免费。** 如果你为本软件付了费，请向收费方申请退款。
->
-> **本软件供个人学习 Python 编程、计算机视觉和 UI 自动化。** 我们倡导非商业使用，请勿冒充官方收费。
->
-> **使用本软件可能导致游戏账号被封禁。** 人机模式也有风险。请先阅读[国际服使用协议](https://shadowverse-wb.com/cht/terms/)与所在区服的实际规则。
+> **本软件免费，谨防冒充官方收费。** 本项目供个人学习 Python、计算机视觉和界面自动化。使用自动化工具可能导致账号被封禁，人机模式也有风险。[国际服使用协议](https://shadowverse-wb.com/cht/terms/)的禁止事项第 16 项涉及影响服务的外部工具的制作、使用和分发。请遵守所在区服的实际规则。
 
-## 关于与声明
+## 能做什么
 
-从助手左侧打开「关于与声明」，可以查看账号风险、官方协议、项目引用和问题反馈入口。打开窗口不会连接设备或开始任务。仅在你点击链接时才打开浏览器。
+| 功能 | 说明 |
+| --- | --- |
+| 每日任务 | 识别剩余目标，跳过已完成项，按任务选择试用卡组。自动刷新会消耗游戏内的换任务机会。 |
+| 人机练习 | 单独设置连战局数。遇到重复动作或长时间无进展时会尝试重新识别。 |
+| 进度和通知 | 对局后复核任务，确认完成后停止并发送 Windows 通知。系统勿扰设置可能隐藏横幅。 |
+| 本地反馈 | 运行记录保存在本机，导出默认仅含文字。分享前请遮盖玩家名、账号和设备地址。 |
 
-<p align="center"><img src="assets/about.png" width="540" alt="关于与声明窗口。包含免费说明、学习用途、账号风险、游戏协议和引用入口。"></p>
+## 设备与更新
 
-## 已安装 Beta 1 的测试用户
+- 建议使用 16∶9 横屏。MuMu 已有本机测试记录，优先尝试 1280 × 720。雷电和蓝叠已做离线适配，仍待实机验证。
+- 不直接控制 Steam 版或 iOS 设备。暂未提供 macOS 和 Linux 客户端。
+- 后续可以在助手中检查更新。**首次安装只下载 Setup**。Update 是增量包，update.json 是供助手核对更新的签名清单。
+- 当前没有 Windows 发布者代码签名。请从本仓库发行页下载，并核对 SHA-256。更新清单签名不能代替 Windows 发布者签名。
 
-1. 在任务结束后退出助手。前往[发行页](https://github.com/n1f69999-ops/svwb-daily-assistant/releases/tag/v1.0.0-beta.2)核对文件摘要，运行 **SVWB-Daily-Update.exe**，或通过安装版的「检查更新」获取。
-2. 更新程序核对旧版本、通道、运行库标识及界面文件。缺少旧版、文件被改动或重复安装时会停止。
-3. 重新打开助手，确认标题包含 **1.0.0-beta.2**，在左侧查看新增入口。此补丁不更新对战策略、识别资源或任务记录。
+<details>
+<summary>查看「关于与声明」窗口</summary>
 
-## 在没有旧版的电脑上预览窗口
+<p align="center"><img src="assets/about.png" width="540" alt="关于与声明窗口"></p>
 
-源码提供单独运行「关于与声明」的入口，不提供完整游戏执行环境。建议使用 Windows x64 和 Python 3.12。在源码根目录运行以下命令。
+</details>
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install PySide6-Essentials==6.12.1
-.\.venv\Scripts\python.exe preview_about.py
-```
+## 仓库内容
 
-## 源码与构建
+完整运行程序见[发行页](https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest)。仓库提供界面源码、[打包说明](packaging/README.md)与引用资料。GitHub 自动生成的 Source code 压缩包不包含完整程序。若仅预览声明窗口，可在安装 PySide6-Essentials 6.12.1 的 Python 3.12 环境下运行 `python daily-app/preview_about.py`。
 
-- `daily-app/daily_ui.py` 是本次替换的界面文件，使用宿主提供的版本信息和控制器。
-- `baseline.iss` 记录适用旧版的文件摘要。`release.json` 提供新版本标识、更新通道和验签公钥。
-- 采用 [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7.3。运行 `ISCC.exe update.iss` 在 out 目录构建补丁。默认向导使用英语。构建中文向导时用 `/DChineseMessages=中文消息文件路径` 指定兼容语言文件。自行编译的文件不具有维护者的更新清单签名。
-- 本仓库仅公开此次界面更新相关文件。请分别核对 [Fluent 卡片模板](Fluent-LICENSE.txt) 和 [Lucide 图标](daily-app/ui-assets/Lucide-LICENSE.txt) 的许可文本。第三方项目的许可不会自动扩展至其他代码、模型和素材。
+## 引用与权利反馈
 
-## 权利反馈与移除
+感谢 SWB-RL、SWB-project、MaaFramework、MaaSVWB、wb-reader 等项目。详见[上游版本、使用范围和素材来源](CREDITS.md)。本项目为非官方工具。游戏角色、美术、商标等归各自权利人所有。© Cygames, Inc.
 
-本项目为非官方工具，未获游戏运营方认可或背书。游戏角色、卡图及界面美术归各自权利人所有。README 主图为基于此前生成的角色参考图重新绘制的 AI 插画，仅用于项目展示。© Cygames, Inc.
-
-**如有侵权，请联系删除。** 请通过 [Issues](https://github.com/n1f69999-ops/svwb-daily-assistant/issues/new) 提供作品链接、受影响的文件或页面和权利说明。维护者会尽快核实，必要时下架、移除或更正。请勿公开提交身份证件、账号凭据和含有隐私的截图。详见[上游项目及素材引用](CREDITS.md)。
+**如有侵权，请联系删除。** 请通过 [Issues](https://github.com/n1f69999-ops/svwb-daily-assistant/issues/new) 提供涉及的文件、版本、权利来源和处理诉求。我们会尽快核实，必要时下架、删除或更正。请勿公开提交身份证件或登录凭据。
