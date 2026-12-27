@@ -9,7 +9,7 @@
 <h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">下载 Windows 完整安装包</a></h3>
 <p align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest">发行说明</a>　·　<a href="CREDITS.md">引用与致谢</a>　·　<a href="https://github.com/n1f69999-ops/svwb-daily-assistant/issues">反馈问题</a></p>
 
-在安卓模拟器上打人机，清《Shadowverse: Worlds Beyond》的每日任务。助手会按任务选试用卡组，做完自动停止并通知你。
+在 Steam 国际服或安卓模拟器上打人机，清《Shadowverse: Worlds Beyond》的每日任务。助手按任务选试用卡组，做完自动停止并通知你。
 
 > [!CAUTION]
 > **本软件免费，谨防冒充官方收费。** 本项目供个人学习 Python、计算机视觉和界面自动化。使用自动化工具可能导致账号被封禁，人机模式也有风险。[国际服使用协议](https://shadowverse-wb.com/cht/terms/)的禁止事项第 16 项涉及影响服务的外部工具的制作、使用和分发。请遵守所在区服的实际规则。
@@ -17,10 +17,18 @@
 ## 怎么用
 
 1. 下载 `SVWB-Daily-Setup.exe`，双击安装。想装到 D 盘，点「浏览」选个空文件夹。需要 Windows 10 或 11（64 位），建议预留 4 GB。
-2. 在安卓模拟器里打开游戏，停在首页。建议用 MuMu，分辨率设为 1280 × 720。雷电和蓝叠还没做过实机测试。
-3. 打开助手，在「设备管理」里连接模拟器。核对任务后再开始。**自动刷新会用掉游戏里的换任务机会。**
+2. 打开游戏，停在首页。回到助手的「设备管理」，选中游戏窗口或模拟器，点击连接。
+3. 建议先用「只读任务」核对进度。**自动刷新会用掉游戏里的换任务机会。** 只想打人机，可以单独设连战局数。
 
-只打人机的话，可以自己设连战局数。暂不支持 Steam 版和 iOS 版。
+### Steam 国际服
+
+游戏语言选繁体中文，分辨率设为 **1280 × 720，窗口模式**。只开一个游戏窗口。在助手里选「Steam · 国际服」。运行时可以用别的程序，别切回游戏，也别把游戏最小化或最大化。
+
+默认「后台透明」，任务结束后游戏窗口会恢复。想看对局，或遇到黑屏，先停止并断开，再选「后台可见」重新连接。可见模式拖牌时可能闪动。
+
+### 安卓
+
+推荐 MuMu，横屏 1280 × 720。雷电和蓝叠已做离线测试，尚未实机验证。暂不支持直接操作 iOS 设备。
 
 <details>
 <summary>查看「关于与声明」窗口</summary>
@@ -31,7 +39,8 @@
 
 ## 更新和换盘
 
-- **原地更新**　在助手里点「检查更新」，程序会装回原目录。手动更新请下载 `SVWB-Daily-Update.exe`。
+- **自动更新**　从 1.2.0 起，安装版启动后和每小时都会检查正式版。新版下载并校验后，助手会等任务结束、设备断开，再装回原目录并重启。左下角可以取消「自动更新」。
+- **手动更新**　点击「检查更新」，或在[发行页](https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest)下载 `SVWB-Daily-Update.exe`。从 1.0.0 或 1.0.1 升级时仍需按旧版提示确认。
 - **换盘**　[备份记录](packaging/README.md#换盘)后退出助手，卸载旧版，再用完整安装包选新目录。测试版和正式版各自保存记录。
 - **校验文件**　Windows 安装包没有发布者签名。可在[发行页](https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest)核对 SHA-256。助手用 `update.json` 验证更新清单的签名。
 
