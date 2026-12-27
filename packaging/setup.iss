@@ -9,7 +9,13 @@ VersionInfoProductVersion={#Version}.0
 AppVerName={#Title} {#Version}
 DefaultDirName={localappdata}\Programs\SVWB-Daily-{#Track}
 DisableProgramGroupPage=yes
+#if Kind == "Setup"
+DisableDirPage=no
+AppendDefaultDirName=yes
+DisableReadyPage=no
+#else
 DisableDirPage=yes
+#endif
 PrivilegesRequired=lowest
 WizardStyle=modern
 SetupIconFile=..\daily-app\ui-assets\fennie-1A.ico
@@ -29,6 +35,8 @@ UsePreviousAppDir=not IsProbe
 ChangesAssociations=no
 [Languages]
 Name: "zh"; MessagesFile: "..\work\release-lab\ChineseSimplified.isl"
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 [Dirs]
 Name: "{app}\work\maa-readonly-deps\maa\bin\plugins"
 [Files]
@@ -37,8 +45,10 @@ Source: "{#Payload}\runtime\*"; DestDir: "{app}"; Flags: ignoreversion recursesu
 #endif
 Source: "{#Payload}\client\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs
 [Icons]
-Name: "{userprograms}\{#Title}"; Filename: "{app}\Daily.exe"; Check: not IsProbe
-Name: "{userdesktop}\{#Title}"; Filename: "{app}\Daily.exe"; Check: not IsProbe
+#if Kind == "Setup"
+Name: "{userprograms}\{#Title}"; Filename: "{app}\Daily.exe"; WorkingDir: "{app}"; Check: not IsProbe
+Name: "{userdesktop}\{#Title}"; Filename: "{app}\Daily.exe"; WorkingDir: "{app}"; Tasks: desktopicon; Check: not IsProbe
+#endif
 [Run]
 Filename: "{app}\Daily.exe"; Description: "打开{#Title}"; Flags: nowait postinstall skipifsilent; Check: not IsProbe
 [Code]
@@ -46,18 +56,57 @@ function IsProbe(): Boolean;
 begin
   Result := ExpandConstant('{param:SVWBPROBE|0}') = '1';
 end;
-function PrepareToInstall(var NeedsRestart: Boolean): String;
+
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+#if Kind == "Update"
+  Result := (PageID = wpSelectTasks);
+#else
+  { In-app full upgrades pass the existing directory. Manual setup stays editable. }
+  Result := ((PageID = wpSelectDir) or (PageID = wpSelectTasks))
+    and (ExpandConstant('{param:SVWBUPDATE|0}') = '1')
+    and FileExists(AddBackslash(WizardDirValue) + 'Daily.exe');
+#endif
+end;
+
+function CheckDestination(const Dir: String): String;
 var
-  Identity, Runtime: AnsiString;
+  Base: String;
+  Identity: AnsiString;
 begin
   Result := '';
-  if FileExists(ExpandConstant('{app}\Daily.exe')) then
-    if not LoadStringFromFile(ExpandConstant('{app}\edition.txt'), Identity)
+  Base := AddBackslash(Dir);
+  if FileExists(Base + 'Daily.exe') or FileExists(Base + 'edition.txt') then
+  begin
+    if not LoadStringFromFile(Base + 'edition.txt', Identity)
         or (Identity <> '{#Identity}') then
-    begin
-      Result := '已安装版本与当前通道或签名不一致，请使用对应版本。';
-      exit;
-    end;
+      Result := '此目录包含其他程序或不同版本通道的助手，请选择单独的文件夹。';
+  end
+  else if DirExists(Base + 'python') or DirExists(Base + 'daily-app')
+       or DirExists(Base + 'work') or DirExists(Base + 'rabbit-app')
+       or DirExists(Base + 'outputs') or FileExists(Base + 'release.json') then
+    Result := '所选目录中有同名程序文件。请为助手新建单独的文件夹，避免覆盖已有内容。';
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  Reason: String;
+begin
+  Result := True;
+  if (CurPageID = wpSelectDir) and not WizardSilent then
+  begin
+    Reason := CheckDestination(WizardDirValue);
+    Result := Reason = '';
+    if not Result then MsgBox(Reason, mbError, MB_OK);
+  end;
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Runtime: AnsiString;
+begin
+  Result := CheckDestination(ExpandConstant('{app}'));
+  if Result <> '' then exit;
 #if Kind == "Update"
   if not LoadStringFromFile(ExpandConstant('{app}\runtime.txt'), Runtime)
     or (Runtime <> '{#Runtime}') or not FileExists(ExpandConstant('{app}\python\pythonw.exe'))
