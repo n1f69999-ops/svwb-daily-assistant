@@ -51,10 +51,17 @@ Name: "{userdesktop}\{#Title}"; Filename: "{app}\Daily.exe"; WorkingDir: "{app}"
 #endif
 [Run]
 Filename: "{app}\Daily.exe"; Description: "打开{#Title}"; Flags: nowait postinstall skipifsilent; Check: not IsProbe
+Filename: "{app}\Daily.exe"; Flags: nowait skipifnotsilent; Check: RelaunchAfterUpdate
 [Code]
 function IsProbe(): Boolean;
 begin
   Result := ExpandConstant('{param:SVWBPROBE|0}') = '1';
+end;
+
+function RelaunchAfterUpdate(): Boolean;
+begin
+  Result := (not IsProbe) and (ExpandConstant('{param:SVWBUPDATE|0}') = '1')
+    and (ExpandConstant('{param:SVWBAUTO|0}') = '1');
 end;
 
 function ShouldSkipPage(PageID: Integer): Boolean;

@@ -14,6 +14,12 @@
 
 设计参考 [OK-Manager 安装脚本](https://github.com/ok-oldking/ok-manager/blob/1aeaedde6c515ce693bb12a5a9c0b7a37a6c9241/installer/ok-manager.iss)、[VS Code 的 Windows 安装脚本](https://github.com/microsoft/vscode/blob/main/build/win32/code.iss)和 Inno Setup 的 [DisableDirPage](https://jrsoftware.org/ishelp/topic_setup_disabledirpage.htm)、[UsePreviousAppDir](https://jrsoftware.org/ishelp/topic_setup_usepreviousappdir.htm)。
 
+## 自动更新
+
+安装版从 GitHub Releases 读取最新正式版。助手核对仓库、版本、通道和更新清单的 Ed25519 签名，再根据运行库标识选择增量包或完整包。下载后核对大小和 SHA-256，启动安装程序前再次核对 SHA-256。
+
+更新不会强制断开设备。任务结束后，若左下角显示「等待空闲」，请在「设备管理」中断开连接。安装时会显示进度，成功后助手自动重开，不会自动连接游戏。使用旧版首次升级时仍需手动确认。
+
 ## 构建说明
 
 - Starter.cs 从应用所在目录启动内置 Python。脚本入口为 daily-app/daily_desktop.py。
