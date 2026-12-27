@@ -111,8 +111,39 @@ def style():
     QScrollBar:vertical {background:transparent;width:8px}
     QScrollBar::handle:vertical {background:#49546b;border-radius:4px;min-height:26px}
     QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0}
-    QComboBox QAbstractItemView {background:@panel;color:@paper;selection-background-color:#39445c;selection-color:@paper}
-    QComboBox QAbstractItemView::item {min-height:30px;padding:1px 9px}
+    QComboBox {combobox-popup:0;padding-right:34px}
+    QComboBox::drop-down {subcontrol-origin:padding;subcontrol-position:center right;width:34px;border:0}
+    QComboBox::down-arrow {image:url("@down");width:16px;height:16px}
+    QComboBox::down-arrow:on {image:url("@up")}
+    QComboBox QAbstractItemView {background:@panel;color:@paper;selection-background-color:#39445c;
+        selection-color:@paper;border:1px solid #49546b;outline:0;padding:3px}
+    QComboBox QAbstractItemView::item {min-height:32px;padding:1px 9px;border-radius:4px}
+    QComboBox QAbstractItemView::item:selected {background:#39445c;color:@paper}
+    QPushButton#release {background:@panel;border:1px solid @line;border-radius:8px;
+        padding:7px 9px;text-align:left;color:@paper;font-size:13px}
+    QPushButton#release:hover {background:#252c40;border-color:#515d77}
+    QPushButton#release:pressed {background:@ink}
+    QPushButton#release:disabled {background:@panel;color:@faint}
+    QCheckBox#autoUpdate {font-size:13px;color:@faint;spacing:8px;padding:2px 0}
+    QCheckBox#autoUpdate:hover {color:@paper}
+    QCheckBox#autoUpdate::indicator {width:14px;height:14px;border-radius:4px}
+    QProgressBar#releaseProgress,QProgressBar#releaseProgress::chunk {border-radius:1px}
+    QProgressBar#releaseProgress::chunk {background:@gold}
+    QDialog#updateDialog {background:transparent}
+    QFrame#updateShade {background:rgba(4,7,16,148)}
+    QFrame#updateSurface {background:@panel;border:1px solid #424b60;border-radius:16px}
+    QLabel#updateTitle {font-weight:700;font-size:21px}
+    QLabel#newVersion {font-weight:600;font-size:15px;color:@gold}
+    QLabel#updateNote {font-size:14px;color:#cbd3e6}
+    QFrame#packageInfo {background:@rail;border-radius:8px}
+    QToolButton#updateClose {background:transparent;border:1px solid transparent;border-radius:6px}
+    QToolButton#updateClose:hover {background:#30394f}
+    QToolButton#updateClose:pressed {background:@ink}
+    QToolButton#updateClose:focus,QPushButton#release:focus,QCheckBox#autoUpdate:focus,
+    QPlainTextEdit#updateDetails:focus {border:1px solid #98c9ff}
+    QPlainTextEdit#updateDetails {background:@rail;color:@faint;border-radius:6px;padding:6px;font-size:13px}
+    QFrame#updateSurface QPushButton {min-height:25px;padding:7px 17px}
+    QFrame#updateSurface QPushButton#link {padding:6px 3px}
     """
     tokens=dict(paper=paper,rail=rail,gold=gold,ink=ink,panel=panel,line=line,mint=mint,
                 faint=faint,warning=warning_text,check=(ICONS/'check.svg').as_posix())
@@ -282,11 +313,30 @@ class Dashboard(QWidget):
         side.addLayout(row(symbol('plug',mint,16),self.device_label))
         side.addWidget(self.state_label)
         side.addSpacing(6)
-        self.release_button=button('检查更新',lambda:None)
+        self.release_button=button('检查更新',lambda:None,'release')
+        self.release_button.setIcon(QIcon(icon('refresh-cw',gold,16)))
+        self.release_button.setIconSize(QSize(16,16))
+        meta=QVBoxLayout(self.release_button)
+        meta.setContentsMargins(9,3,10,3)
+        meta.setSpacing(0)
+        self.release_version=text('v'+self.version,'small')
+        self.release_version.setAttribute(Qt.WA_TransparentForMouseEvents)
+        meta.addWidget(self.release_version,1,Qt.AlignRight|Qt.AlignVCenter)
+        self.release_progress=QProgressBar()
+        self.release_progress.setObjectName('releaseProgress')
+        self.release_progress.setAccessibleName('更新包下载进度')
+        self.release_progress.setTextVisible(False)
+        self.release_progress.setFixedHeight(3)
+        self.release_progress.hide()
+        meta.addWidget(self.release_progress)
+        if self.release_version.sizeHint().width()>59:
+            self.release_version.hide()
+            self.release_button.setToolTip('当前版本 v'+self.version)
         side.addWidget(self.release_button)
         self.auto_update=QCheckBox('自动更新')
+        self.auto_update.setObjectName('autoUpdate')
         self.auto_update.hide()
-        side.addLayout(row(text(self.version,'small'),None,self.auto_update,gap=4))
+        side.addWidget(self.auto_update)
         outer.addWidget(sidebar)
         main=QVBoxLayout()
         main.setContentsMargins(24,18,24,18)

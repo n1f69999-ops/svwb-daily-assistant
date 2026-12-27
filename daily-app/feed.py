@@ -65,7 +65,7 @@ def verified(cfg,tag,envelope):
         raise ValueError('更新文件信息无效')
     return dict(**item,version=v,file='SVWB-Daily-'+name+'.exe')
 
-def download(update,cache,get=request):
+def download(update,cache,get=request,*,progress=None):
     item,base=update
     cache.mkdir(exist_ok=True,parents=True)
     with tempfile.TemporaryDirectory(dir=cache) as d:
@@ -78,6 +78,7 @@ def download(update,cache,get=request):
                 if size>item['size']:raise ValueError('文件过大')
                 out.write(block)
                 h.update(block)
+                if progress:progress(size,item['size'])
         if size!=item['size'] or h.hexdigest()!=item['sha256']:raise ValueError('更新包校验失败')
         final=cache/(item['version']+'-'+item['file'])
         os.replace(tmp,final)

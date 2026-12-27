@@ -7,15 +7,6 @@ CFG=json.loads((ROOT/'release.json').read_text('utf8'))
 VERSION=CFG['version']
 DATA=Path(os.environ['LOCALAPPDATA'])/'SVWB-Daily'/CFG['id']/'data'
 DATA.mkdir(parents=True,exist_ok=True)
-# Match MuMu's default directories on common drives. Explicit overrides win.
-for path in [os.getenv('RABBIT_MUMU')]+[str(Path(d)/n) for d in
-             [os.getenv('ProgramFiles','C:/Program Files'),'C:/','D:/','E:/'] for n in
-             ['Netease/MuMuPlayer-12.0','Netease/MuMuPlayer','MuMuPlayer','MuMuPlayerGlobal']]:
-    if path and (Path(path)/'nx_main/MuMuManager.exe').is_file():
-        os.environ.setdefault('RABBIT_MUMU',path)
-        adb=Path(path)/'nx_main/adb.exe'
-        if adb.is_file():os.environ.setdefault('RABBIT_ADB',str(adb))
-        break
 pending=None
 mutex=None
 
@@ -45,7 +36,8 @@ def install_command(file):
 
 def attach(window):
     from PySide6.QtCore import QTimer
-    from PySide6.QtWidgets import QMessageBox,QApplication
+    from PySide6.QtWidgets import QApplication
+    import daily_updates as ui
     import logging
     btn=window.release_button
     auto=window.auto_update
@@ -56,6 +48,9 @@ def attach(window):
     jobs=queue.SimpleQueue()
     ready=None
     running=False
+    percent=0
+    transfer=None
+    ui.status(window)
 
     def idle():
         return (not window.busy and not window.closing and not window.em.serial
@@ -63,8 +58,14 @@ def attach(window):
                 and not QApplication.activePopupWidget())
 
     def reset():
-        btn.setEnabled(True)
-        btn.setText('检查更新')
+        ui.status(window)
+
+    def confirm(**kwargs):
+        nonlocal running
+        # An automatic check may fire in the modal event loop.
+        running=True
+        try:return ui.prompt(window,VERSION,**kwargs)
+        finally:running=False
 
     def changed(enabled):
         nonlocal ready
@@ -80,16 +81,26 @@ def attach(window):
         if enabled:check(False)
 
     def submit(fn,manual,kind):
-        nonlocal running
+        nonlocal running,percent,transfer
         running=True
-        btn.setEnabled(False)
-        btn.setText('正在检查…' if kind=='check' else '正在下载…')
+        percent=0
+        transfer=kind
+        ui.status(window,'正在检查…' if kind=='check' else '正在下载…')
         def work():
             try:jobs.put((manual,kind,fn(),None))
             except Exception as e:
                 logging.exception('更新检查或下载失败')
                 jobs.put((manual,kind,None,str(e) or type(e).__name__))
         threading.Thread(target=work,daemon=True).start()
+
+    def progress(done,total):
+        nonlocal percent
+        percent=min(99,done*100//total)
+
+    def fetch(release,manual):
+        item,_=release
+        window.log('提示','正在下载 '+item['version'])
+        submit(lambda:(download(release,DATA.parent/'updates',progress=progress),item),manual,'download')
 
     def check(manual=True):
         if running or ready or window.closing or not CFG['repo']:return
@@ -111,29 +122,28 @@ def attach(window):
             if not window.close():pending=None
             else:timer.stop()
             return
-        if jobs.empty():return
+        if jobs.empty():
+            if running and transfer=='download':ui.status(window,'正在下载…',percent)
+            return
         manual,kind,result,error=jobs.get()
         running=False
         reset()
         if not manual and not auto.isChecked():return
         if error is not None:
             window.log('提示','更新失败，已保留当前版本。'+error[:120])
-            if manual:QMessageBox.warning(window,'更新失败',error+'\n已保留当前版本。')
+            if manual and confirm(error=error,downloading=kind=='download'):check(True)
             return
         if kind=='check':
             if not result:
-                if manual:QMessageBox.information(window,'检查更新','当前已是最新版本。')
+                if manual:confirm()
                 return
             item,base=result
-            if manual and QMessageBox.question(window,'发现 '+item['version'],
-                '下载 %.1f MB 并在设备断开后自动安装、重启助手？'%(item['size']/1e6))!=QMessageBox.Yes:return
-            window.log('提示','正在下载 '+item['version'])
-            submit(lambda:(download(result,DATA.parent/'updates'),item),manual,'download')
+            if manual and not confirm(version=item['version'],item=item):return
+            fetch(result,manual)
             return
         file,item=result
         ready=(file,item,manual)
-        btn.setEnabled(False)
-        btn.setText('即将安装' if idle() else '等待空闲')
+        ui.status(window,'即将安装' if idle() else '等待空闲')
         window.log('提示',item['version']+' 已校验，任务结束且设备断开后自动安装并重启。')
 
     btn.clicked.connect(lambda:check(True))

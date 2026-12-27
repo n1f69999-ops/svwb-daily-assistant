@@ -22,7 +22,7 @@
 
 ## 构建说明
 
-- Starter.cs 从应用所在目录启动内置 Python。脚本入口为 daily-app/daily_desktop.py。
+- Starter.cs 和 StartupPermission.cs 一起编译为 Daily.exe，启动内置 Python 运行 daily-app/daily_desktop.py。启动时申请一次管理员权限，取消后用普通权限打开。在普通权限的快捷方式目标后加 ` --standard` 可跳过申请。
 - setup.iss 使用两组数据。完整安装同时写入 runtime 和 client，增量更新仅替换 client，安装前检查正式版标识和运行库标识。
 - 配置、识别模块和对战运行库在完整包内。正式版用户数据保存在 %LOCALAPPDATA%\SVWB-Daily\stable\data。升级前请先退出程序。
 - 维护者使用 Inno Setup 6.7.3 和中文消息文件。执行脚本时需要版本、标题、安装通道、安装类型、上游资源、图标、输出路径与版本标识等构建输入。此目录没有签名私钥。
