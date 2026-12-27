@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent
 config = ModuleType("distribution")
 config.CFG = dict(json.loads((root / "release.json").read_bytes()), id="preview")
 sys.modules["distribution"] = config
-sys.path.insert(0, str(root / "daily-app"))
+sys.path.insert(0, str(root))
 from daily_ui import Dashboard, QWidget, make_app, QDialog
 
 

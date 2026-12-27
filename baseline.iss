@@ -1,4 +1,0 @@
-#define HashRelease "2702d0d152cf4183ec360145c8f9ee9e47dabd38547ae21bebc57a583dc4eedd"
-#define HashUI "41c3c15af5f55bb35b1b3edfda1a28e05eaabcd60ea75751b66673168ad34824"
-#define HashEdition "164cb471ae5aeda317426c308042d7204aad1e0d92984f129b4e5978fa3e6a3b"
-#define HashRuntime "2b5212f16ad4b8db51cb4a8ecce2f7bc5d168b2d24c106e0a707465412847e50"
