@@ -4,13 +4,13 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'work/daily-qt'))
-from PySide6.QtCore import Qt, QSize, QRectF, QUrl
+from PySide6.QtCore import Qt, QSize, QRectF, QUrl, QEvent, QPoint, QRect
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtGui import (QIcon, QPixmap, QPainter, QLinearGradient, QColor,
                            QPainterPath, QPalette)
 from PySide6.QtWidgets import (QApplication, QWidget, QLabel, QPushButton, QFrame,
     QVBoxLayout, QHBoxLayout, QStackedLayout, QProgressBar, QSpinBox, QCheckBox,
-    QDialog, QSizePolicy,QComboBox)
+    QDialog, QSizePolicy,QComboBox,QToolButton)
 from PySide6.QtSvg import QSvgRenderer
 
 ICONS = Path(__file__).parent / 'ui-assets'
@@ -131,7 +131,7 @@ def style():
     QCheckBox#autoUpdate::indicator {width:14px;height:14px;border-radius:4px}
     QProgressBar#releaseProgress,QProgressBar#releaseProgress::chunk {border-radius:1px}
     QProgressBar#releaseProgress::chunk {background:@gold}
-    QDialog#updateDialog {background:transparent}
+    QDialog#updateDialog,QDialog#firstRunDialog {background:transparent}
     QFrame#updateShade {background:rgba(4,7,16,148)}
     QFrame#updateSurface {background:@panel;border:1px solid #424b60;border-radius:16px}
     QLabel#updateTitle {font-weight:700;font-size:21px}
@@ -270,6 +270,59 @@ class Banner(QWidget):
         p.setPen(QColor('#77d4b389'))
         p.drawRoundedRect(r.adjusted(.5,.5,-.5,-.5),12,12)
         p.end()
+
+class WindowSheet(QDialog):
+    """Window-modal sheet over the client area of the owning window."""
+    def __init__(self,window,name,minimum=424,maximum=456):
+        super().__init__(window,Qt.Dialog|Qt.FramelessWindowHint)
+        self.setObjectName(name)
+        self.setWindowModality(Qt.WindowModal)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setSizeGripEnabled(False)
+        overlay=QVBoxLayout(self)
+        overlay.setContentsMargins(0,0,0,0)
+        shade=QFrame()
+        shade.setObjectName('updateShade')
+        overlay.addWidget(shade)
+        center=QVBoxLayout(shade)
+        center.setContentsMargins(12,12,12,12)
+        self.surface=QFrame()
+        self.surface.setObjectName('updateSurface')
+        self.surface.setMinimumWidth(minimum)
+        self.surface.setMaximumWidth(maximum)
+        center.addWidget(self.surface,0,Qt.AlignCenter)
+        self.content=QVBoxLayout(self.surface)
+        self.content.setContentsMargins(24,23,24,22)
+        self.content.setSpacing(17)
+        window.installEventFilter(self)
+        self._align()
+
+    def close_button(self):
+        close=QToolButton()
+        close.setObjectName('updateClose')
+        close.setAccessibleName('关闭')
+        close.setToolTip('关闭 (Esc)')
+        close.setCursor(Qt.PointingHandCursor)
+        close.setIcon(QIcon(icon('x',faint,18)))
+        close.setIconSize(QSize(18,18))
+        close.setFixedSize(30,30)
+        close.clicked.connect(self.reject)
+        return close
+
+    def _align(self):
+        parent=self.parentWidget()
+        self.setGeometry(QRect(parent.mapToGlobal(QPoint()),parent.size()))
+
+    def eventFilter(self,watched,event):
+        if watched is self.parentWidget() and event.type() in (QEvent.Move,QEvent.Resize):
+            self._align()
+        return super().eventFilter(watched,event)
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        self._align()
+        self.primary.setFocus()
+
 
 class Dashboard(QWidget):
     def __init__(self):
@@ -494,7 +547,13 @@ class Dashboard(QWidget):
         d,l=self.dialog('关于与声明',540)
         d.setObjectName('aboutDialog')
         d.setMaximumWidth(620)
-        l.addLayout(row(text('影之诗日常助手','name'),None,text('v'+self.version,'gold')))
+        def review_tips():
+            from daily_notice import show_tips
+            d.accept()
+            show_tips(self)
+        tips=button('使用提示',review_tips,'link','book-open')
+        tips.setAutoDefault(False)
+        l.addLayout(row(text('影之诗日常助手','name'),text('v'+self.version,'gold'),None,tips))
         card,body=block(8)
         body.addWidget(text('免责声明','heading'))
         for i,(title,detail) in enumerate((

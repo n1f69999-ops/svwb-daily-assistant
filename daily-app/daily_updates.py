@@ -1,9 +1,8 @@
 """The release control and prompts shared by the workspace and installed builds."""
-from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextEdit,
-                               QToolButton, QVBoxLayout)
-from daily_ui import button, faint, gold, icon, ink, mint, row, symbol, text, warning_text
+from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QVBoxLayout
+from daily_ui import WindowSheet, button, faint, gold, icon, ink, mint, row, symbol, text, warning_text
 
 
 def routes(window,path,enabled):
@@ -60,29 +59,10 @@ def status(window, label='检查更新', progress=None):
     btn.setToolTip(hint)
 
 
-class UpdateDialog(QDialog):
-    """Window-modal sheet with a dimmed client area. The parent owns the title bar."""
+class UpdateDialog(WindowSheet):
     def __init__(self,window,current,*,version=None,item=None,error=None,downloading=False):
-        super().__init__(window,Qt.Dialog|Qt.FramelessWindowHint)
-        self.setObjectName('updateDialog')
-        self.setWindowModality(Qt.WindowModal)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setSizeGripEnabled(False)
-        overlay=QVBoxLayout(self)
-        overlay.setContentsMargins(0,0,0,0)
-        shade=QFrame()
-        shade.setObjectName('updateShade')
-        overlay.addWidget(shade)
-        center=QVBoxLayout(shade)
-        center.setContentsMargins(12,12,12,12)
-        self.surface=QFrame()
-        self.surface.setObjectName('updateSurface')
-        self.surface.setMinimumWidth(424)
-        self.surface.setMaximumWidth(456)
-        center.addWidget(self.surface,0,Qt.AlignCenter)
-        content=QVBoxLayout(self.surface)
-        content.setContentsMargins(24,23,24,22)
-        content.setSpacing(17)
+        super().__init__(window,'updateDialog')
+        content=self.content
         if error is not None:
             title='更新包下载失败' if downloading else '无法检查更新'
             note='当前版本可以继续使用。请稍后再试。'
@@ -120,16 +100,7 @@ class UpdateDialog(QDialog):
         else:
             heading.addWidget(text('当前版本  v'+current,'sub'))
         header.addLayout(heading,1)
-        close=QToolButton()
-        close.setObjectName('updateClose')
-        close.setAccessibleName('关闭')
-        close.setToolTip('关闭 (Esc)')
-        close.setCursor(Qt.PointingHandCursor)
-        close.setIcon(QIcon(icon('x',faint,18)))
-        close.setIconSize(QSize(18,18))
-        close.setFixedSize(30,30)
-        close.clicked.connect(self.reject)
-        header.addWidget(close,0,Qt.AlignTop)
+        header.addWidget(self.close_button(),0,Qt.AlignTop)
         content.addLayout(header)
         if item:
             kind='完整安装包' if item.get('file','').endswith('Setup.exe') else '增量更新包'
@@ -171,22 +142,6 @@ class UpdateDialog(QDialog):
         self.primary.setDefault(True)
         actions.addWidget(self.primary)
         content.addLayout(actions)
-        window.installEventFilter(self)
-        self._align()
-
-    def _align(self):
-        parent=self.parentWidget()
-        self.setGeometry(QRect(parent.mapToGlobal(QPoint()),parent.size()))
-
-    def eventFilter(self,watched,event):
-        if watched is self.parentWidget() and event.type() in (QEvent.Move,QEvent.Resize):
-            self._align()
-        return super().eventFilter(watched,event)
-
-    def showEvent(self,event):
-        super().showEvent(event)
-        self._align()
-        self.primary.setFocus()
 
 
 def prompt(window,current,**kwargs):

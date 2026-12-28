@@ -4,9 +4,9 @@
 
 <h1 align="center">影之诗日常助手</h1>
 
-<p align="center"><img src="assets/edition.svg" width="338" alt="v1.3.7 · Windows x64 · 简体和繁体中文"></p>
+<p align="center"><img src="assets/edition.svg" width="338" alt="v1.3.8 · Windows x64 · 简体和繁体中文"></p>
 
-<h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">GitHub 下载</a>　·　<a href="https://cnb.cool/n1f69999-ops/svwb-daily-assistant/-/releases/download/v1.3.7/SVWB-Daily-Setup.exe">国内下载（CNB）</a></h3>
+<h3 align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest/download/SVWB-Daily-Setup.exe">GitHub 下载</a>　·　<a href="https://cnb.cool/n1f69999-ops/svwb-daily-assistant/-/releases/download/v1.3.8/SVWB-Daily-Setup.exe">国内下载（CNB）</a></h3>
 <p align="center"><a href="https://github.com/n1f69999-ops/svwb-daily-assistant/releases/latest">发行说明</a>　·　<a href="CREDITS.md">引用与致谢</a>　·　<a href="https://github.com/n1f69999-ops/svwb-daily-assistant/issues">反馈问题</a></p>
 
 助手会读取《影之诗》的每日任务，按需选择试用牌组打人机，完成后自动停止并通知你。
@@ -24,12 +24,16 @@
 
 ### 游戏怎么设置
 
+在游戏的「操作 → 鼠标 / 键盘设置 → 对战」里，把卡牌详情改为 **左键点击**，避免鼠标经过卡牌时弹出详情。
+
+开始任务或连战后，游戏会转到后台。**请勿切回游戏或最小化游戏窗口。** 想自己操作时，先在助手里点「停止运行」。
+
 | 客户端 | 游戏语言 | 窗口分辨率 |
 | --- | --- | --- |
 | Steam 国际服 | 繁体中文 | 1280 × 720 |
 | 国服高清版（MuMu模拟器x影之诗高清版） | 简体中文 | 1280 × 720 或 1920 × 1080 |
 
-国服请使用专用高清版客户端。每个版本只开一个窗口。保持窗口模式，运行时不要最小化、最大化或切回游戏。
+国服请使用专用高清版客户端。每个版本只开一个窗口，保持窗口模式，不要最大化。
 
 启动助手时，Windows 会询问是否允许管理员权限。选「否」也能打开。如果游戏权限高于助手，设备管理会显示「仅截图」。此时可以手动打开任务页再点「只读任务」。要自动操作，请用普通权限打开游戏，或在「设备管理」里选择「以管理员身份重启助手」，然后重新连接。
 
